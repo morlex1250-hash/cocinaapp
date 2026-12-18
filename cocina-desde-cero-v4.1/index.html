@@ -2373,6 +2373,505 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
     }
   });
 
+  /* === w9_enswap.js === */
+/* ============================================================================
+   Modo inglés: lecturas en inglés en lugar de ITCA, INACAP y MINED.
+   - addSrc: fuentes nuevas, marcadas enonly (solo se listan en modo inglés).
+   - enSwap: por día, qué lectura cambia (rs), su texto (reads), preguntas EN
+     reescritas (quiz, con x:1) y, si hace falta, hint y tabla.
+   - La respuesta correcta (a) siempre viene de DAYS, así que cada pregunta EN
+     reescrita deja la opción correcta en la misma posición que en español.
+   ============================================================================ */
+R.itca.esonly = true; R.inacap.esonly = true; R.mined.esonly = true;
+
+addSrc({
+  gis3: { t: "Professional Cooking (Gisslen), Chapter 3: Tools and Equipment", o: "Wayne Gisslen (Wiley), hosted by Escoffier Online", l: "Inglés", k: "PDF (capítulo)", s: "part", enonly: true,
+    u: "https://resources.escoffier.edu/textbooks/gisslen/professional_cooking_03.pdf", en: { l: "English", k: "PDF (chapter)" } },
+  gis6: { t: "Professional Cooking (Gisslen), Chapter 6: Basic Principles of Cooking and Food Science", o: "Wayne Gisslen (Wiley), hosted by Escoffier Online", l: "Inglés", k: "PDF (capítulo)", s: "part", enonly: true,
+    u: "https://resources.escoffier.edu/textbooks/gisslen/professional_cooking_06.pdf", en: { l: "English", k: "PDF (chapter)" } },
+  gis7: { t: "Professional Cooking (Gisslen), Chapter 7: Mise en Place", o: "Wayne Gisslen (Wiley), hosted by Escoffier Online", l: "Inglés", k: "PDF (capítulo)", s: "part", enonly: true,
+    u: "https://resources.escoffier.edu/textbooks/gisslen/professional_cooking_07.pdf", en: { l: "English", k: "PDF (chapter)" } },
+  gis8: { t: "Professional Cooking (Gisslen), Chapter 8: Stocks", o: "Wayne Gisslen (Wiley), hosted by Escoffier Online", l: "Inglés", k: "PDF (capítulo)", s: "part", enonly: true,
+    u: "https://resources.escoffier.edu/textbooks/gisslen/professional_cooking_08.pdf", en: { l: "English", k: "PDF (chapter)" } },
+  gis9: { t: "Professional Cooking (Gisslen), Chapter 9: Sauces", o: "Wayne Gisslen (Wiley), hosted by Escoffier Online", l: "Inglés", k: "PDF (capítulo)", s: "part", enonly: true,
+    u: "https://resources.escoffier.edu/textbooks/gisslen/professional_cooking_09.pdf", en: { l: "English", k: "PDF (chapter)" } },
+  wikiknife: { t: "Kitchen knife", o: "Wikipedia, CC BY-SA", l: "Inglés", k: "Página web", s: "part", enonly: true,
+    u: "https://en.wikipedia.org/wiki/Kitchen_knife", en: { l: "English", k: "Web page" } },
+  rouxbe: { t: "Types of Knife Cuts", o: "Rouxbe Cooking School", l: "Inglés", k: "Página web", s: "read", enonly: true,
+    u: "https://rouxbe.com/tips-techniques/495", en: { l: "English", k: "Web page" } },
+  escocuts: { t: "Top ten knife cuts every cook should know", o: "Escoffier Online", l: "Inglés", k: "Artículo web", s: "read", enonly: true,
+    u: "https://www.escoffier.edu/?p=23845", en: { l: "English", k: "Web article" } },
+  fda7: { t: "7 Tips for Cleaning Fruits and Vegetables", o: "U.S. Food and Drug Administration (FDA)", l: "Inglés", k: "Página web", s: "read", enonly: true,
+    u: "https://www.fda.gov/consumers/consumer-updates/7-tips-cleaning-fruits-vegetables", en: { l: "English", k: "Web page" } },
+  csuprod: { t: "Guide to Handling Fresh Produce", o: "Colorado State University Extension", l: "Inglés", k: "Página web", s: "read", enonly: true,
+    u: "https://extension.colostate.edu/resource/guide-to-handling-fresh-produce/", en: { l: "English", k: "Web page" } },
+  udelherbs: { t: "Using Herbs and Spices", o: "University of Delaware Cooperative Extension", l: "Inglés", k: "Hoja informativa", s: "read", enonly: true,
+    u: "https://www.udel.edu/canr/cooperative-extension/fact-sheets/using-herbs-and-spices", en: { l: "English", k: "Fact sheet" } }
+});
+
+function enSwap(id, spec) {
+  var i = -1;
+  DAYS.forEach(function (d, k) { if (d.id === id) i = k; });
+  if (i < 0) throw new Error("enSwap: día no encontrado " + id);
+  var E = EN.days[i];
+  E.rs = E.rs || {};
+  Object.keys(spec.reads || {}).forEach(function (j) {
+    var s = spec.reads[j];
+    E.rs[j] = { r: s.r, w: s.w };
+    E.reads[j] = s.f;
+  });
+  Object.keys(spec.quiz || {}).forEach(function (n) {
+    var q = spec.quiz[n];
+    E.quiz[n] = { q: q.q, o: q.o, e: q.e, x: 1 };
+  });
+  Object.keys(spec.explain || {}).forEach(function (n) {
+    E.quiz[n] = { q: E.quiz[n].q, o: E.quiz[n].o, e: spec.explain[n], x: 1 };
+  });
+  if (spec.hint) E.hint = spec.hint;
+  if (spec.goal) E.goal = spec.goal;
+  if (spec.tbl) DAYS[i].tbl.en = spec.tbl;
+}
+function enCard(id, c) {
+  var found = null;
+  CARDS.forEach(function (x) { if (x.id === id) found = x; });
+  if (!found) throw new Error("enCard: tarjeta no encontrada " + id);
+  if (c.en) found.en = c.en;
+  if (c.enes) { EN.cardEs = EN.cardEs || {}; EN.cardEs[id] = c.enes; }
+  EN.cards[id] = c.def;
+}
+
+/* ---------- Semana 2 ---------- */
+enSwap("w2d2", {
+  reads: { 2: { r: "wikiknife", w: 900, f: "Read the part on blade materials: carbon steel, stainless steel, high-carbon stainless, laminated steel, titanium, plastic and ceramic." } },
+  quiz: {
+    6: { q: "According to Wikipedia's Kitchen knife page, which blade material is made of sintered zirconium dioxide and is extremely hard but brittle?",
+      o: ["Carbon steel", "Titanium", "Ceramic", "Laminated steel"],
+      e: "Wikipedia describes ceramic blades as sintered zirconium dioxide: extremely hard but brittle, with long edge retention. Titanium is lighter and corrosion-resistant, but the page says it is not harder than steel." },
+    7: { q: "According to Wikipedia, what is the main drawback of carbon steel?",
+      o: ["It loses its edge quickly", "It is vulnerable to stains and rust", "It is too brittle to cut vegetables", "It cannot be sharpened"],
+      e: "Wikipedia says carbon steel holds its edge well and is easier to resharpen than many stainless steels, but it is vulnerable to stains and rust. New blades can also give acidic foods a metallic taste." },
+    8: { q: "According to Wikipedia, ceramic knives are suited to slicing which foods?",
+      o: ["Meat with bone", "Fruit, vegetables and boneless meat", "Bread and dough", "Frozen fish"],
+      e: "Wikipedia lists fruit, vegetables and boneless meat for ceramic knives." }
+  }
+});
+enCard("w2-mov", { en: "Ceramic blade", enes: "Hoja de cerámica",
+  def: "Blade made of sintered zirconium dioxide. Wikipedia calls it extremely hard but brittle, with long edge retention and no taste transfer. It suits fruit, vegetables and boneless meat." });
+
+enSwap("w2d3", {
+  reads: { 3: { r: "gis3", w: 600, f: "Optional. In the part on knives, read the blade materials, the parts of the knife and the usual sizes. It is not in the exam." } }
+});
+
+enSwap("w2d4", {
+  reads: {
+    2: { r: "gis7", w: 800, f: "Read the part with the sizes of the cuts. Note the metric size printed next to each size in inches." },
+    3: { r: "rouxbe", w: 300, f: "Read the whole list. It also says which cut each one comes from." },
+    4: { r: "escocuts", w: 1200, f: "Read the ten cuts and what each one is used for. Note the lengths it gives." }
+  },
+  hint: "Cut a carrot into three different cuts, measure each one with a ruler and write down which source describes it that way.",
+  tbl: {
+    t: "Cut sizes according to each source",
+    h: ["Cut", "Indiana", "Gisslen", "Rouxbe", "Escoffier Online"],
+    r: [
+      ["Brunoise", "1/8 in cube (0.3 cm)", "1/8 in cube (3 mm)", "1/8 in cube (0.3 cm)", "1/8 in cubes (0.3 cm)"],
+      ["Julienne", "1/8 × 1/8 in, 1 to 2 in long (0.3 cm; 2.5 to 5 cm)", "1/8 × 1/8 in, 2½ in long (3 mm; 6 cm)", "1/8 × 1/8 in, 2 in long (0.3 cm; 5 cm)", "1/8 × 1/8 in, 2½ in long (0.3 cm; 6 cm)"],
+      ["Fine julienne", "1/16 × 1/16 in (about 1.5 mm)", "1/16 × 1/16 in, 2 in long (1.5 mm; 5 cm)", "1/16 × 1/16 in, 2 in long (about 1.5 mm; 5 cm)", "1/16 in thick (about 1.5 mm)"],
+      ["Bâtonnet or baton", "1/4 × 1/4 in, 2 to 2.5 in long (0.6 cm; 5 to 6 cm)", "1/4 × 1/4 in, 2½ to 3 in long (6 mm; 6 to 7.5 cm)", "1/4 × 1/4 in, 2 in long (0.6 cm; 5 cm)", "1/4 × 1/4 in, 2½ in long (0.6 cm; 6 cm)"],
+      ["Paysanne", "1/2 × 1/2 × 1/8 in (1.3 × 1.3 × 0.3 cm)", "1/2 × 1/2 × 1/8 in (12 × 12 × 3 mm)", "1/2 × 1/2 × 1/8 in (1.3 × 1.3 × 0.3 cm)", "Not given"]
+    ],
+    n: "This is what each source says, not a mistake by any of them. They agree on the dice and the brunoise, and differ mostly in how long the strips are. In the exam the question says which source rules. Measurements in inches are converted to centimeters and rounded."
+  },
+  quiz: {
+    1: { q: "Which source gives a julienne length of 1 to 2 in?",
+      o: ["Gisslen", "Rouxbe", "Indiana", "Escoffier Online"],
+      e: "Indiana gives 1 to 2 in (2.5 to 5 cm). Rouxbe gives 2 in (5 cm), and Gisslen and Escoffier Online give 2½ in (6 cm)." },
+    2: { q: "According to Rouxbe, what size is the JULIENNE?",
+      o: ["1/8 × 1/8 × 2½ in", "1/8 × 1/8 × 2 in", "1/4 × 1/4 × 2 in", "1/16 × 1/16 × 2 in"],
+      e: "Rouxbe: 1/8 × 1/8 × 2 in (0.3 × 0.3 × 5 cm). The size of 1/8 × 1/8 × 2½ in is Gisslen's and Escoffier Online's. For Rouxbe, 1/16 × 1/16 × 2 in is the fine julienne and 1/4 × 1/4 × 2 in is the batonnet." },
+    3: { q: "According to Gisslen, what size is the BÂTONNET (baton)?",
+      o: ["1/8 × 1/8 × 2 in", "1/4 × 1/4 × 2 in", "1/4 × 1/4 × 2½ to 3 in", "1/2 × 1/2 × 2½ in"],
+      e: "Gisslen: 1/4 × 1/4 in and 2½ to 3 in long (6 mm; 6 to 7.5 cm). Rouxbe gives 2 in, and Escoffier Online gives 2½ in." },
+    10: { q: "According to Gisslen, what is the PAYSANNE?",
+      o: ["Round slices with no fixed size", "Fine ribbons of leaves", "Thin squares of 1/2 × 1/2 × 1/8 in", "Cubes of 1/4 in"],
+      e: "Gisslen: thin squares of 1/2 × 1/2 × 1/8 in (12 × 12 × 3 mm). The lozenge has the same size but is cut as diamonds, and the rondelle is a round slice with no fixed size." },
+    11: { q: "According to Rouxbe, what size is the FINE julienne?",
+      o: ["1/8 × 1/8 × 2 in", "1/16 × 1/16 × 2 in", "1/16 × 1/16 × 2½ in", "1/4 × 1/4 × 2 in"],
+      e: "Rouxbe: 1/16 × 1/16 × 2 in (about 1.5 × 1.5 × 50 mm). The 1/8 × 1/8 × 2 in size is Rouxbe's regular julienne, and 1/4 × 1/4 × 2 in is its batonnet." },
+    12: { q: "According to Escoffier Online, what is the BRUNOISE made from?",
+      o: ["Julienne strips cut crosswise into 1/8 in cubes", "Round slices cut into quarters", "Large dice cut into halves", "Batonnets cut into 1/2 in cubes"],
+      e: "Escoffier Online makes the brunoise from julienned strips, cut into 1/8 in cubes. Rouxbe says the same: brunoise comes from julienne, and small dice come from batonnet." }
+  }
+});
+enCard("w2-brun", { def: "Very small cube. The sources agree on 1/8 in (0.3 cm): Indiana, Gisslen, Rouxbe and Escoffier Online. Gisslen also gives a fine brunoise of 1/16 in (1.5 mm)." });
+enCard("w2-juli", { def: "Thin, long strip, like a matchstick, of 1/8 × 1/8 in. The length changes by source: Indiana, 1 to 2 in (2.5 to 5 cm); Rouxbe, 2 in (5 cm); Gisslen and Escoffier Online, 2½ in (6 cm)." });
+enCard("w2-baton", { def: "Stick thicker than a julienne, of 1/4 × 1/4 in (0.6 cm). Length: Indiana, 2 to 2.5 in (5 to 6 cm); Rouxbe, 2 in (5 cm); Escoffier Online, 2½ in (6 cm); Gisslen, 2½ to 3 in (6 to 7.5 cm)." });
+enCard("w2-rond", { def: "Round slices. ICN describes the rondelle as a round slice and also shows how to cut it on a bias; it gives no size." });
+enCard("w2-conc", { def: "Peeled, chopped tomato." });
+
+enSwap("w2d5", {
+  goal: "Know how to rinse and brush fresh produce, which cleaners to skip, how to handle leafy greens, mushrooms and berries, and how cold to store it.",
+  hint: "Pick three vegetables in your kitchen and write how you would clean each one, step by step.",
+  reads: {
+    0: { r: "fda7", w: 500, f: "Read all seven tips. Note what it says about soap, brushes, drying and when to rinse." },
+    1: { r: "csuprod", w: 1500, f: "Read the whole guide. Note the instructions by type of produce: herbs, leafy greens, mushrooms, berries, melons, peppers and root vegetables." }
+  },
+  quiz: {
+    0: { q: "According to the FDA, how should you clean most fresh produce?",
+      o: ["Soak it in soapy water for 10 minutes", "Gently rub it under plain running water", "Wash it with a commercial produce wash", "Boil it for 2 minutes"],
+      e: "The FDA says to gently rub produce while holding it under plain running water. There is no need for soap or a produce wash." },
+    1: { q: "According to the FDA, what do you use on firm produce such as melons and cucumbers?",
+      o: ["A dry paper towel only", "A clean vegetable brush", "The back of a knife", "A bleach solution"],
+      e: "The FDA says to scrub firm produce, such as melons and cucumbers, with a clean vegetable brush." },
+    2: { q: "According to the FDA, when do you rinse produce that you are going to peel?",
+      o: ["After peeling it", "Before peeling it, so the knife does not carry dirt and bacteria onto the flesh", "Only if you will eat the peel", "Never: the peel protects it"],
+      e: "The FDA says to rinse produce BEFORE you peel it, so dirt and bacteria are not transferred from the knife onto the fruit or vegetable." },
+    3: { q: "According to the Colorado State Extension guide, what is the optional vinegar step for leafy greens?",
+      o: ["Soak them in pure vinegar for 10 minutes", "1/4 cup of distilled white vinegar per 1 cup of water, then a clean-water rinse", "1 tablespoon of vinegar per gallon of water, with no rinse", "Rinse them in vinegar only if the leaves are wilted"],
+      e: "Colorado State gives 1/4 cup of distilled white vinegar per 1 cup of water, followed by a rinse with clean water. It calls the step optional and warns that it may affect texture and taste." },
+    4: { q: "According to Colorado State, how are MUSHROOMS cleaned?",
+      o: ["Soaked in water for 10 minutes", "Scrubbed with soapy water", "Rinsed under cool running water and patted dry, without soaking", "They are never washed"],
+      e: "Colorado State: rinse under cool running water and pat dry. It says to avoid soaking." },
+    5: { q: "What does Colorado State say about soap, detergent and bleach on produce?",
+      o: ["They are fine if you rinse well", "Do not use them", "Bleach is fine on melons only", "Soap is fine on root vegetables"],
+      e: "Colorado State: do not wash fruits and vegetables with soap, detergent or bleach solutions. It adds that the FDA advises against commercial produce washes." },
+    6: { q: "According to the FDA, what do you do with damaged or bruised areas of produce?",
+      o: ["Cut them away before preparing or eating", "Leave them if you will cook the produce", "Rinse them for 2 minutes", "Peel the whole piece"],
+      e: "The FDA says to cut away damaged or bruised areas before preparing or eating the produce." },
+    7: { q: "According to Colorado State, how do you handle BERRIES, grapes and cherries?",
+      o: ["Rinse them as soon as you get home, then store them", "Keep them refrigerated and rinse gently under cool running water right before use", "Soak them in vinegar for 10 minutes", "Brush them dry with a vegetable brush"],
+      e: "Colorado State: refrigerate them until use and rinse gently under cool running water right before use." },
+    8: { q: "At what temperature does Colorado State say to refrigerate produce that needs it?",
+      o: ["Below 0 °F (-18 °C)", "35 to 40 °F (2 to 4 °C)", "45 to 50 °F (7 to 10 °C)", "About 60 °F (16 °C)"],
+      e: "Colorado State: 35 to 40 °F (about 2 to 4 °C) for produce that needs refrigeration." },
+    9: { q: "Which of these statements is CORRECT?",
+      o: ["The FDA recommends a commercial produce wash", "The FDA says to dry produce with a clean cloth or paper towel", "Colorado State recommends bleach for melons", "The FDA says to rinse produce only after peeling it"],
+      e: "One of the FDA's tips is to dry produce with a clean cloth or paper towel. The FDA says no produce wash is needed, Colorado State says no bleach, and the FDA says to rinse before peeling." }
+  }
+});
+enCard("w2-lavar", { def: "The FDA says to gently rub produce under plain running water. Colorado State says to wait to wash it until just before use." });
+enCard("w2-desinf", { def: "The FDA says there is no need for soap or a produce wash. Colorado State adds no detergent or bleach, and offers only an optional vinegar rinse for leafy greens." });
+enCard("w2-puerro", { en: "Rinse before peeling", enes: "Enjuagar antes de pelar",
+  def: "The FDA says to rinse produce BEFORE peeling it, so dirt and bacteria are not carried from the knife onto the flesh." });
+enCard("w2-pimiento", { en: "Brushing firm produce", enes: "Cepillar lo firme",
+  def: "The FDA says to scrub firm produce, such as melons and cucumbers, with a clean vegetable brush. Colorado State: root vegetables are peeled or scrubbed under lukewarm running water." });
+
+enSwap("w2d6", {
+  reads: { 2: { r: "gis3", w: 1200, f: "Read the parts on measuring devices, thermometers, strainers, whisks and pots and pans." } },
+  quiz: {
+    8: { q: "According to Gisslen, which strainer has a very fine mesh, for when clarity or smoothness is needed?",
+      o: ["Colander", "Round-bottomed strainer", "Chinois", "China cap"],
+      e: "Gisslen: the chinois is a very fine-mesh strainer. The china cap is cone-shaped, for stocks, soups and sauces." },
+    9: { q: "According to Gisslen, which sizes do measuring cups come in?",
+      o: ["1/2 and 2 cups", "1, 1/2, 1/3 and 1/4 cup", "1 cup and 1 quart", "1/8 and 1/16 cup"],
+      e: "Gisslen lists 1-, 1/2-, 1/3- and 1/4-cup measures." }
+  }
+});
+
+/* ---------- Semana 3 ---------- */
+enSwap("w3d1", {
+  hint: "Write a table with the five stocks, their main ingredient and how long each one simmers according to Saucier and Gisslen.",
+  reads: {
+    1: { r: "gis8", w: 1200, f: "Read the part on the types of stock, the proportions of bones, mirepoix and water, and the simmering times." },
+    2: { r: "gis8", w: 600, f: "Read the part on fish stock and the fumet." }
+  },
+  quiz: {
+    5: { q: "Saucier simmers a white beef stock 6 to 8 hours. For beef bones, Gisslen gives a longer time. What is it?",
+      o: ["30 to 45 minutes", "8 to 10 hours", "3 to 4 hours", "12 to 14 hours"],
+      e: "Gisslen: 8 to 10 hours for beef bones, 6 to 8 for veal and 3 to 4 for chicken. It is another source with another figure, not a mistake: Saucier gives 6 to 8 hours for beef." },
+    6: { q: "According to Gisslen, how long does a fish stock simmer?",
+      o: ["3 to 4 hours", "6 to 8 hours", "30 to 45 minutes", "8 to 10 hours"],
+      e: "Gisslen: 30 to 45 minutes for fish stock, and 45 minutes for vegetable stock. The long times are for bones: 3 to 4 hours for chicken, and 6 to 10 for veal and beef." }
+  }
+});
+enCard("w3-fumet", { def: "Fish stock made with white wine and lemon. It is short: Saucier gives about 30 minutes for the fumet, and Gisslen gives 30 to 45 minutes for fish stock." });
+
+enSwap("w3d2", {
+  reads: {
+    1: { r: "gis8", w: 500, f: "Read the part on the mirepoix, the bouquet garni and the sachet." },
+    2: { r: "gis8", w: 1000, f: "Go back to the chapter and read the part on the ingredients of a stock: bones, liquid, mirepoix and aromatics." }
+  },
+  quiz: {
+    2: { q: "According to Gisslen, which vegetable does a WHITE mirepoix leave out?",
+      o: ["Onion", "Carrot", "Celery", "Leek"],
+      e: "Gisslen: the standard mirepoix is onion, celery and carrot, about 50/25/25 by weight. A white mirepoix leaves out the carrot. Saucier also uses onion, carrot and celery." },
+    3: { q: "According to Gisslen, what does a BOUQUET GARNI hold?",
+      o: ["Leek and celery pieces, thyme sprigs, bay leaf and parsley stems", "Garlic, onion and pepper", "Clove and cinnamon", "Only parsley"],
+      e: "Gisslen: a bundle of leek and celery pieces, thyme sprigs, bay leaf and parsley stems." },
+    4: { q: "According to Gisslen, what is a SACHET D'ÉPICES made of?",
+      o: ["A bundle of leek leaves", "A cheesecloth bag with herbs and spices", "A sheet of foil", "A mesh strainer"],
+      e: "Gisslen: a cheesecloth bag. The bouquet garni is the bundle; the sachet is the bag." },
+    5: { q: "How many parsley stems go in Gisslen's sachet, compared with Saucier's white sachet?",
+      o: ["3 to 4 in Gisslen and 8 in Saucier", "8 in Gisslen and 3 to 4 in Saucier", "None in either", "The same number in both"],
+      e: "Gisslen: 3 to 4 parsley stems, with a bay leaf, 1/2 tsp (2 mL) of dried thyme and 1/2 tsp (2 mL) of peppercorns. Saucier's white sachet has 8 parsley stems, 2 bay leaves, 1/2 teaspoon of dried thyme and 1/2 teaspoon of crushed pepper." }
+  }
+});
+enCard("w3-mirep", { def: "A mix of vegetables for flavor. In Saucier, by weight: 50% onion, 25% carrot and 25% celery. Gisslen gives the same split, and a white mirepoix leaves out the carrot." });
+enCard("w3-bouq", { def: "Herbs bundled so they can be taken out of the stock. Gisslen: leek and celery pieces, thyme sprigs, bay leaf and parsley stems." });
+enCard("w3-sachet", { def: "Herbs and spices in cheesecloth. Gisslen: bay leaf, 1/2 tsp (2 mL) dried thyme, 1/2 tsp (2 mL) peppercorns, 3 to 4 parsley stems and, if wanted, a whole clove. Saucier's white sachet has 2 bay leaves, 1/2 teaspoon dried thyme, 1/2 teaspoon crushed pepper and 8 parsley stems; the dark one adds 3 garlic cloves." });
+
+enSwap("w3d3", {
+  reads: { 1: { r: "gis8", w: 1500, f: "Read the parts on skimming, why a stock is not boiled, salt, and the simmering times, especially for chicken stock." } },
+  quiz: {
+    5: { q: "According to Gisslen, how long does a CHICKEN stock simmer?",
+      o: ["30 to 45 minutes", "3 to 4 hours", "6 to 8 hours", "8 to 10 hours"],
+      e: "Gisslen: chicken stock 3 to 4 hours, veal 6 to 8, beef 8 to 10 and fish 30 to 45 minutes." },
+    6: { q: "According to Gisslen, why is a stock not boiled?",
+      o: ["Boiling evaporates too much water", "Boiling breaks solids into tiny particles that cloud the stock", "Boiling makes the stock taste of bones", "Boiling is only a problem for fish stock"],
+      e: "Gisslen: boiling breaks solids into tiny particles that mix into the liquid and cloud it. Scum that is broken up and stirred back in does the same." },
+    7: { q: "According to Gisslen, what do white and chicken stock use besides water?",
+      o: ["Bones and mirepoix, with no tomato", "Only vegetables and salt", "Red wine and tomato", "Flour and butter"],
+      e: "Gisslen: bones and a mirepoix, with no tomato. Salt is usually left out because stocks are reduced." }
+  }
+});
+enCard("w3-caldocorto", { en: "Court bouillon", def: "A cooking liquid used mainly for fish (Gisslen)." });
+
+enSwap("w3d4", {
+  reads: { 1: { r: "gis8", w: 1000, f: "Read the part on brown stock (browning the bones, the tomato) and the part on glazes (glace)." } },
+  quiz: {
+    2: { q: "According to Gisslen, at what temperature does the basic brown stock recipe brown the bones?",
+      o: ["300 °F (149 °C)", "400 °F (204 °C)", "500 °F (260 °C)", "212 °F (100 °C)"],
+      e: "Gisslen browns bones in a hot oven at 375 °F (190 °C) or higher for over 1 hour, and its basic recipe uses 400 °F (204 °C). Saucier browns for 1 hour and then simmers 6 to 8." }
+  }
+});
+enCard("w3-demi", { def: "In Saucier, 1 qt of brown stock and 1 qt of espagnole sauce, reduced by half. Gisslen defines a glaze (glace) as a stock reduced by three-fourths or more." });
+
+enSwap("w3d6", {
+  reads: { 3: { r: "udelherbs", w: 400, f: "Read the parts on how much to use and when to add herbs and spices." } },
+  quiz: {
+    5: { q: "Which source says to add herbs in the last 45 minutes of a long simmer, because long cooking loses their flavor?",
+      o: ["ICN, for dried herbs", "University of Delaware Extension", "Saucier, for stock", "Indiana, for vinegar"],
+      e: "The University of Delaware Extension says to add herbs in the last 45 minutes of a long simmer, or to use part at the beginning and the rest later. ICN asks for dried herbs early." }
+  }
+});
+
+/* ---------- Semana 4 ---------- */
+enSwap("w4d1", {
+  reads: { 2: { r: "gis6", w: 1200, f: "Read the part that defines the dry-heat methods: roast, bake, broil, grill, griddle, pan-broil, sauté, pan-fry and deep-fry." } },
+  quiz: {
+    4: { q: "According to Gisslen, how is SAUTÉING done?",
+      o: ["Quickly, in a small amount of fat and over high heat", "Slowly, in a moderate amount of fat over moderate heat", "Submerged in hot fat", "With no fat, in an uncovered pan"],
+      e: "Gisslen: sauté is quick cooking in a small amount of fat, with high heat. Pan-frying uses a moderate amount of fat over moderate heat, and deep-frying submerges the food." },
+    5: { q: "According to Gisslen, how does PAN-FRYING differ from sautéing?",
+      o: ["More fat and moderate heat, for longer", "Less fat and higher heat", "It uses steam", "It is done in the oven"],
+      e: "Gisslen: pan-fry uses a moderate amount of fat over moderate heat, and it takes longer than sautéing." },
+    8: { q: "According to Gisslen, where does the heat come from in BROILING?",
+      o: ["Radiant heat from above", "A source below the food", "Steam", "Hot oil"],
+      e: "Gisslen: broil is radiant heat from above. Grilling cooks from below." },
+    9: { q: "According to Gisslen, at about what temperature does a GRIDDLE work?",
+      o: ["Around 350 °F (177 °C)", "212 °F (100 °C)", "500 °F (260 °C)", "100 °F (38 °C)"],
+      e: "Gisslen: a griddle cooks on a solid surface at around 350 °F (177 °C)." },
+    10: { q: "According to Gisslen, what sets DEEP-frying apart from pan-frying?",
+      o: ["The food is submerged in hot fat, with a thermostat controlling the temperature", "The food sits in a thin layer of oil on one side", "It uses no fat at all", "It is cooked over steam"],
+      e: "Gisslen: deep-frying cooks food submerged in hot fat, while pan-frying uses a moderate amount of fat." }
+  }
+});
+
+enSwap("w4d2", {
+  goal: "Tell poaching, gentle simmer and full boil apart by their temperature in °C and °F, and know what blanching and steaming mean.",
+  reads: { 2: { r: "gis6", w: 1200, f: "Read the definitions of the moist-heat methods: poach, simmer, boil, steam, blanch, braise and stew, with their temperatures." } },
+  hint: "Draw a scale from 160 to 212 °F (71 to 100 °C) and mark where each method falls according to LibreTexts and Gisslen.",
+  tbl: {
+    t: "Moist heat according to two sources",
+    h: ["Method", "LibreTexts", "Gisslen"],
+    r: [
+      ["Poaching", "160 to 180 °F (71 to 82 °C)", "Glossary: 160 to 180 °F (71 to 82 °C). Text: 160 to 185 °F (71 to 85 °C)"],
+      ["Gentle simmer", "180 to 205 °F (82 to 96 °C)", "Glossary: 185 to 205 °F (85 to 96 °C). Text: 185 to 200 °F (85 to 94 °C)"],
+      ["Rolling boil", "205 to 212 °F (96 to 100 °C)", "212 °F (100 °C) at sea level"]
+    ],
+    n: "Inside Gisslen, the glossary and the body text differ by a few degrees. In the exam the question says which source and which part."
+  },
+  quiz: {
+    2: { q: "According to Gisslen's glossary, what is the range for a SIMMER?",
+      o: ["160 to 180 °F (71 to 82 °C)", "185 to 205 °F (85 to 96 °C)", "212 to 250 °F (100 to 121 °C)", "120 to 140 °F (49 to 60 °C)"],
+      e: "Gisslen's glossary: 185 to 205 °F (85 to 96 °C). Its body text says about 185 to 200 °F (85 to 94 °C), and LibreTexts starts at 180 °F (82 °C)." },
+    3: { q: "According to the body text of Gisslen, what is the top of the poaching range?",
+      o: ["185 °F (85 °C)", "212 °F (100 °C)", "248 °F (120 °C)", "122 °F (50 °C)"],
+      e: "Gisslen's text: poach at 160 to 185 °F (71 to 85 °C). Its glossary says 160 to 180 °F (71 to 82 °C)." },
+    4: { q: "According to Gisslen, at what temperature does water boil at sea level?",
+      o: ["212 °F (100 °C)", "194 °F (90 °C)", "248 °F (120 °C)", "185 °F (85 °C)"],
+      e: "Gisslen: water boils at 212 °F (100 °C) at sea level. It gives steam as 212 °F (100 °C) too." },
+    7: { q: "According to Gisslen, what is BLANCHING?",
+      o: ["Cooking partially and very briefly in boiling water or hot fat", "Cooking slowly in liquid below a simmer", "Cooking covered in a small amount of liquid after browning", "Cooking food in its own fat for hours"],
+      e: "Gisslen: blanch is to cook partially and very briefly in boiling water or hot fat. The covered method after browning is braising." },
+    8: { q: "According to Gisslen, how is a SIMMER described?",
+      o: ["Liquid bubbling gently", "Liquid hot but not bubbling", "Liquid bubbling rapidly", "Direct exposure to steam"],
+      e: "Gisslen: simmer is liquid bubbling gently, poach is liquid hot but not bubbling, and boil is liquid bubbling rapidly." },
+    9: { q: "According to Gisslen, which method uses liquid that is hot but NOT bubbling?",
+      o: ["Poaching", "Simmering", "Boiling", "Steaming"],
+      e: "Gisslen: poach is cooking in liquid that is hot but not bubbling. Simmering bubbles gently, and boiling bubbles rapidly." }
+  },
+  explain: {
+    0: "LibreTexts: 160 to 180 °F (71 to 82 °C). Gisslen's glossary gives the same range, and its body text says 160 to 185 °F (71 to 85 °C)."
+  }
+});
+enCard("w4-pochar", { def: "Cooking in liquid with no bubbles. LibreTexts: 160 to 180 °F (71 to 82 °C). Gisslen: 160 to 185 °F (71 to 85 °C) in the text and 160 to 180 °F (71 to 82 °C) in the glossary." });
+enCard("w4-hervorsuave", { def: "Small bubbles. LibreTexts: 180 to 205 °F (82 to 96 °C). Gisslen's glossary: 185 to 205 °F (85 to 96 °C)." });
+
+enSwap("w4d3", {
+  reads: { 2: { r: "gis6", w: 800, f: "Read the definitions of braise and stew, and the part on what heat does to proteins, starches and sugars." } },
+  quiz: {
+    2: { q: "According to Gisslen, what is a STEW?",
+      o: ["Food simmered or braised in a small amount of liquid, served as a sauce", "Food cooked in a large amount of boiling water", "Food roasted dry in the oven", "Food cooked by steam only"],
+      e: "Gisslen: to stew is to simmer or braise in a small amount of liquid, which is served as a sauce." },
+    3: { q: "According to Gisslen, when do starch granules swell and gelatinize?",
+      o: ["As the liquid temperature gets close to boiling", "At room temperature", "Only above 338 °F (170 °C)", "Between 32 and 39 °F (0 and 4 °C)"],
+      e: "Gisslen: the granules swell and release chains as the liquid nears boiling, and it gives no exact figure. Most proteins finish coagulating at 160 to 185 °F (71 to 85 °C)." },
+    4: { q: "According to Gisslen, at about what temperature does sucrose turn golden brown (caramelize)?",
+      o: ["338 °F (170 °C)", "160 °F (71 °C)", "212 °F (100 °C)", "122 °F (50 °C)"],
+      e: "Gisslen: sucrose begins to melt at 320 °F (160 °C) and reaches about 338 °F (170 °C) when it begins to turn golden brown. That browning is caramelization." },
+    7: { q: "According to Gisslen, at about what temperature does the MAILLARD reaction start on dry surfaces?",
+      o: ["310 °F (154 °C)", "212 °F (100 °C)", "194 °F (90 °C)", "140 °F (60 °C)"],
+      e: "Gisslen: about 310 °F (154 °C) on dry surfaces." },
+    8: { q: "According to LibreTexts, what is the temperature range for DEEP frying?",
+      o: ["350 to 375 °F (177 to 191 °C)", "212 to 250 °F (100 to 121 °C)", "500 to 550 °F (260 to 288 °C)", "160 to 180 °F (71 to 82 °C)"],
+      e: "LibreTexts: 350 to 375 °F (177 to 191 °C). The USDA table gives 320 to 375 °F (160 to 191 °C), depending on the food." }
+  }
+});
+enCard("w4-calor", { def: "Gisslen: proteins finish coagulating at 160 to 185 °F (71 to 85 °C), starch gelatinizes as the liquid nears boiling, sucrose browns at about 338 °F (170 °C), and the Maillard reaction starts at about 310 °F (154 °C) on dry surfaces." });
+enCard("w4-confitar", { en: "Blanching", enes: "Blanquear", def: "Gisslen: to cook partially and very briefly in boiling water or hot fat. The Indiana manual gives 2 to 4 minutes on p. 38 and 30 seconds to 1 minute on p. 45." });
+enCard("w4-fritura", { def: "Food submerged in hot fat. LibreTexts: 350 to 375 °F (177 to 191 °C). USDA table: 320 to 375 °F (160 to 191 °C), depending on the food. Gisslen gives no number and says a thermostat controls the fat temperature." });
+
+enSwap("w4d4", {
+  reads: {
+    1: { r: "gis9", w: 700, f: "Read the part on roux: the three colors, the proportions per gallon and how to combine it with liquid. Then read the part on beurre manié." },
+    2: { r: "gis9", w: 400, f: "Read the part on the liaison: the mixture of yolks and cream and its temperature limits." }
+  },
+  quiz: {
+    8: { q: "According to Gisslen, which roux goes with BÉCHAMEL?",
+      o: ["The white one", "The blond one", "The brown one", "None"],
+      e: "Gisslen: white roux for béchamel, blond roux for velouté and brown roux for espagnole." },
+    11: { q: "According to Gisslen, what proportion of cream to egg yolks does a liaison use?",
+      o: ["2 to 3 parts cream to 1 part yolks", "1 part cream to 3 parts yolks", "Equal parts", "10 parts cream to 1 part yolks"],
+      e: "Gisslen: 2 to 3 parts cream to 1 part yolks. Saucier whisks 1 part yolk with 3 parts whipping cream." }
+  },
+  explain: {
+    10: "Saucier: above 185 °F (85 °C) it curdles. Gisslen: do not heat it above 180 °F (82 °C), and never boil it."
+  }
+});
+enCard("w4-roux", { def: "Flour and fat cooked together. Saucier: white (a few minutes), blond (starts to color) and brown (nutty aroma, thickens less). Gisslen: equal parts fat and flour by weight, and the brown roux has about one-third the thickening power of the white." });
+
+enSwap("w4d5", {
+  reads: { 3: { r: "gis9", w: 1200, f: "Read the recipes for béchamel, velouté and espagnole: the base, the roux and the simmering time." } },
+  quiz: {
+    4: { q: "According to Gisslen, what does the BÉCHAMEL recipe use for 1 gal (4 L) of milk?",
+      o: ["8 oz (250 g) of clarified butter and 8 oz (250 g) of flour", "1 oz (30 g) of flour only", "4 egg yolks", "Chicken stock"],
+      e: "Gisslen: 8 oz (250 g) of clarified butter, 8 oz (250 g) of bread flour and 1 gal (4 L) of milk, simmered at least 15 minutes." },
+    9: { q: "According to Gisslen, how long does the VELOUTÉ simmer?",
+      o: ["Very slowly, for 1 hour", "10 seconds", "6 hours", "It is not simmered"],
+      e: "Gisslen: velouté is white stock with a blond roux, simmered very slowly for 1 hour. The recipe uses 4 oz (125 g) of flour and 4 fl oz (125 mL) of clarified butter for 2½ qt (2.5 L) of stock." },
+    12: { q: "According to Gisslen, what is ESPAGNOLE made of?",
+      o: ["Brown stock, brown roux and tomato purée", "Milk and white roux", "Butter and egg yolks", "Only tomato"],
+      e: "Gisslen: brown stock with a brown roux. The recipe adds 8 oz (250 g) of tomato purée and simmers about 2 hours, until reduced to 1 gal (4 L)." }
+  },
+  explain: {
+    10: "Saucier: about 45 minutes, skimming. Gisslen's recipe simmers about 2 hours, until it is reduced to 1 gal (4 L)."
+  }
+});
+enCard("w4-espanola", { def: "Brown stock with dark roux, browned mirepoix and tomato paste. Saucier: about 45 minutes at a low heat with a sachet. Gisslen: about 2 hours, until reduced to 1 gal (4 L)." });
+
+enSwap("w4d6", {
+  reads: {
+    3: { r: "gis9", w: 600, f: "Read the tomato sauce recipe." },
+    4: { r: "gis9", w: 400, f: "Read the part on hollandaise and the definition of an emulsion." }
+  },
+  quiz: {
+    1: { q: "According to Gisslen, at what temperature and for how long can hollandaise be held?",
+      o: ["145 °F (63 °C), for no longer than 2 hours", "212 °F (100 °C), for 6 hours", "41 °F (5 °C), for 2 days", "185 °F (85 °C), for 30 minutes"],
+      e: "Gisslen: keep it at 145 °F (63 °C) and hold it no longer than 2 hours." },
+    13: { q: "According to Saucier, what is a TEMPORARY emulsion?",
+      o: ["One with no emulsifying agent, like oil and vinegar whisked into a dressing", "One made with egg yolk that lasts several days", "One that lasts a few hours, like hollandaise", "One that never separates"],
+      e: "Saucier: a temporary emulsion usually has no emulsifying agent, and its example is oil and vinegar whisked into a simple dressing. Mayonnaise is the permanent example, and hollandaise the semi-permanent one." },
+    14: { q: "According to Saucier, what usually keeps an emulsion from separating?",
+      o: ["An emulsifying agent, such as the lecithin in egg yolks", "The vinegar", "The salt", "The cold"],
+      e: "Saucier: an emulsifying agent, such as the lecithin in egg yolks, usually has to be present. Mayonnaise is its permanent example." }
+  },
+  explain: {
+    0: "Saucier: 1 to 2 hours, and then it is run through a food mill. Gisslen's tomato sauce simmers 1½ to 2 hours over very low heat.",
+    9: "Saucier: one yolk holds about 225 g of clarified butter. Gisslen's rule of thumb for hollandaise is 6 yolks per 1 lb (450 g) of clarified butter, about 75 g per yolk."
+  }
+});
+enCard("w4-tomate", { def: "Tomato sauce: Saucier simmers it 1 to 2 hours and runs it through a food mill. Gisslen simmers its tomato sauce 1½ to 2 hours over very low heat." });
+
+/* ---------- Exámenes finales de cada semana ---------- */
+enSwap("w2d7", {
+  quiz: {
+    4: { q: "According to Wikipedia, which blade material holds an edge well and is easier to resharpen than many stainless steels, but is vulnerable to stains and rust?",
+      o: ["Ceramic", "Titanium", "Carbon steel", "High-carbon stainless steel"],
+      e: "Wikipedia says that of carbon steel. High-carbon stainless (such as 420HC) does not stain, titanium is corrosion-resistant, and ceramic does not corrode." },
+    9: { q: "According to Rouxbe, what size is the BRUNOISE?",
+      o: ["1/16 in cube", "1/4 in cube", "1/8 in cube", "1/2 in cube"],
+      e: "Rouxbe: 1/8 in (0.3 cm). Gisslen gives the same size, and a fine brunoise of 1/16 in (1.5 mm)." },
+    10: { q: "According to Gisslen, what size is the JULIENNE?",
+      o: ["1/16 × 1/16 × 2 in", "1/8 × 1/8 × 2½ in", "1/4 × 1/4 × 2½ in", "1/2 × 1/2 × 1/8 in"],
+      e: "Gisslen: 1/8 × 1/8 × 2½ in (3 mm × 3 mm × 6 cm). The fine julienne is 1/16 × 1/16 × 2 in, the batonnet is 1/4 × 1/4 in and the paysanne is 1/2 × 1/2 × 1/8 in." },
+    12: { q: "According to Colorado State, what is the optional vinegar rinse for leafy greens?",
+      o: ["1/4 cup of vinegar per 1 gal of water", "1/4 cup of distilled white vinegar per 1 cup of water", "1 cup of vinegar per 1 cup of water", "1 tbsp of vinegar per 1 cup of water"],
+      e: "Colorado State: 1/4 cup of distilled white vinegar per 1 cup of water, then a rinse with clean water. It may change texture and taste." },
+    13: { q: "According to the FDA, how long do you wash your hands with soap and warm water before handling produce?",
+      o: ["5 seconds", "20 seconds", "2 minutes", "You do not need to"],
+      e: "The FDA says 20 seconds, with soap and warm water, before and after handling produce." }
+  }
+});
+enSwap("w3d7", {
+  quiz: {
+    3: { q: "Which source says a fumet takes about 30 minutes?",
+      o: ["USDA", "ICN", "Saucier", "Indiana manual"],
+      e: "Saucier: about 30 minutes for the fumet and 30 to 45 for fish stock. Gisslen gives 30 to 45 minutes for fish stock." },
+    5: { q: "According to Gisslen, what proportions of vegetables does the standard mirepoix use by weight?",
+      o: ["Equal parts onion, celery and carrot", "50% onion, 25% celery and 25% carrot", "25% onion, 50% celery and 25% carrot", "50% carrot, 25% onion and 25% celery"],
+      e: "Gisslen: 50% onion, 25% celery and 25% carrot. A white mirepoix leaves out the carrot." },
+    6: { q: "According to Gisslen, how long does refrigerated stock keep?",
+      o: ["2 to 3 days", "1 week", "1 month", "1 day"],
+      e: "Gisslen: refrigerated stock keeps 2 to 3 days, and frozen it keeps several months. Saucier gives 1 week, and the USDA gives 3 to 4 days for leftovers." },
+    9: { q: "According to Gisslen, how do you cool a stock?",
+      o: ["Leave it on the counter overnight", "Quickly, in a cold-water bath", "In a closed pot in the oven", "You never cool it"],
+      e: "Gisslen: cool it quickly in a cold-water bath, because an improperly cooled stock can spoil in 6 to 8 hours." },
+    11: { q: "According to Gisslen, for how long are the bones of a brown stock browned at 375 °F (190 °C) or higher?",
+      o: ["20 minutes", "Over 1 hour", "10 minutes", "They are not browned"],
+      e: "Gisslen: over 1 hour at 375 °F (190 °C) or higher. Its basic recipe uses 400 °F (204 °C)." }
+  }
+});
+enSwap("w4d7", {
+  quiz: {
+    1: { q: "According to Gisslen's glossary, what is the range for a SIMMER?",
+      o: ["160 to 180 °F (71 to 82 °C)", "185 to 205 °F (85 to 96 °C)", "212 to 250 °F (100 to 121 °C)", "120 to 140 °F (49 to 60 °C)"],
+      e: "Gisslen's glossary: 185 to 205 °F (85 to 96 °C). LibreTexts starts at 180 °F (82 °C)." },
+    7: { q: "According to Gisslen, at what temperature do most proteins finish coagulating?",
+      o: ["160 to 185 °F (71 to 85 °C)", "212 °F (100 °C)", "338 °F (170 °C)", "32 to 39 °F (0 to 4 °C)"],
+      e: "Gisslen: 160 to 185 °F (71 to 85 °C). Sucrose browns at about 338 °F (170 °C)." },
+    8: { q: "According to LibreTexts, at what temperature do you deep fry?",
+      o: ["350 to 375 °F (177 to 191 °C)", "212 °F (100 °C)", "482 °F (250 °C)", "140 °F (60 °C)"],
+      e: "LibreTexts: 350 to 375 °F (177 to 191 °C). The USDA table gives 320 to 375 °F (160 to 191 °C)." },
+    19: { q: "Gisslen holds hollandaise at 145 °F (63 °C). Compared with Saucier's rule of holding sauces above 135 °F (57 °C), that temperature is...",
+      o: ["Above that minimum, so it is consistent with it", "Below that minimum", "Exactly the same", "Not comparable"],
+      e: "145 °F (63 °C) is above 135 °F (57 °C). Saucier says to hold sauces above 135 °F (57 °C) and below 185 °F (85 °C)." }
+  }
+});
+
+/* ---------- Tablas "por qué no coinciden" en inglés ---------- */
+DIFF[2].en = [DIFF[2].en[0],
+  ["Brunoise", "Indiana, Gisslen, Rouxbe and Escoffier Online all give 1/8 in (0.3 cm). Gisslen also gives a fine brunoise of 1/16 in (1.5 mm)."],
+  ["Julienne", "Indiana: 1/8 × 1/8 in and 1 to 2 in long (0.3 cm; 2.5 to 5 cm). Rouxbe: 2 in long (5 cm). Gisslen and Escoffier Online: 2½ in long (6 cm)."],
+  ["Bâtonnet or baton", "Indiana: 1/4 × 1/4 in and 2 to 2.5 in long (0.6 cm; 5 to 6 cm). Rouxbe: 2 in (5 cm). Escoffier Online: 2½ in (6 cm). Gisslen: 2½ to 3 in (6 to 7.5 cm)."],
+  ["Washing vegetables", "FDA: gently rub produce under plain running water, with no soap or produce wash. Colorado State Extension: no soap, detergent or bleach either, and an optional vinegar rinse for leafy greens (1/4 cup of distilled white vinegar per 1 cup of water) that may change texture and taste."]
+];
+DIFF[3].en = [
+  ["White beef stock: time", "Saucier: 6 to 8 hours at a gentle simmer. Gisslen: 8 to 10 hours for beef bones, 6 to 8 for veal and 3 to 4 for chicken."],
+  ["Fish stock or fumet", "Saucier: fish stock 30 to 45 minutes and fumet about 30 minutes. Gisslen: fish stock 30 to 45 minutes."],
+  ["Browning the bones of a brown stock", "Saucier: 1 hour at 375 °F (190 °C), and 400 °F (204 °C) for veal; then it simmers 6 to 8 hours. Gisslen: a hot oven at 375 °F (190 °C) or higher for over 1 hour, and its basic recipe uses 400 °F (204 °C)."],
+  DIFF[3].en[3],
+  ["How long it keeps in the refrigerator", "Saucier: stock, 1 week. Gisslen: refrigerated stock in covered containers, 2 to 3 days. USDA: leftovers, 3 to 4 days."],
+  ["When to add herbs and spices", "ICN: dried ones early, so they rehydrate; fresh ones toward the end. University of Delaware Extension: in a long simmer, add herbs in the last 45 minutes, or part at the start and the rest later."]
+];
+DIFF[4].en = [
+  ["Gentle simmer and poaching", "LibreTexts (Culinary Foundations): poaching at 160 to 180 °F (71 to 82 °C) and gentle simmer at 180 to 205 °F (82 to 96 °C). Gisslen's glossary: poach at 160 to 180 °F (71 to 82 °C) and simmer at 185 to 205 °F (85 to 96 °C); its text says 160 to 185 °F (71 to 85 °C) and 185 to 200 °F (85 to 94 °C)."],
+  ["Blanching vegetables", "Indiana manual, p. 38: 2 to 4 minutes. Indiana manual, p. 45: 30 seconds to 1 minute. Gisslen: partly cook, very briefly, in boiling water or hot fat, with no time given."],
+  ["Deep frying", "LibreTexts: 350 to 375 °F (177 to 191 °C). USDA table: 320 to 375 °F (160 to 191 °C), depending on the food. Gisslen gives no number; a thermostat controls the fat."],
+  ["Sautéing", "LibreTexts: 350 to 400 °F (177 to 204 °C), with 1 to 1.5 oz (30 to 45 ml) of fat. Gisslen: a small amount of fat and high heat, with no number given."],
+  ["How many yolks in a liaison", "Saucier (allemande recipe): 8 yolks with 24 fl oz (675 ml) of cream, about 3 fl oz (84 ml) per yolk; its text says 1 part yolk to 3 parts whipping cream. Gisslen: 2 to 3 parts cream to 1 part yolks."],
+  ["Holding hot sauces", "Saucier: above 135 °F (57 °C) and below 185 °F (85 °C). Gisslen: a liaison is held above 135 °F (57 °C) and below 180 °F (82 °C), and a hollandaise at 145 °F (63 °C) for no more than 2 hours."]
+];
+
 
 
   var INTERVALS = [0, 1, 3, 7, 14];
@@ -2432,7 +2931,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
   function reqReads(i) { var out = []; DAYS[i].reads.forEach(function (x, j) { if (!x.opt) out.push(j); }); return out; }
   function readKey(i, j) { return DAYS[i].id + ".r" + j; }
   function readsLeft(i) { return reqReads(i).filter(function (j) { return !state.done[readKey(i, j)]; }).length; }
-  function words(i) { return DAYS[i].reads.reduce(function (s, x) { return x.opt ? s : s + x.w; }, 0); }
+  function words(i) { return DAYS[i].reads.reduce(function (s, x0, j) { var x = effRead(i, j); return x.opt ? s : s + x.w; }, 0); }
   function minutes(i) { return Math.max(5, Math.round(words(i) / 180 / 5) * 5); }
   function examDone(i) { return examPassed(i); }
   function taskKeys(i) {
@@ -2481,6 +2980,11 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
     if (lang === "en" && EN.src[k]) { var o = {}, e = EN.src[k], p; for (p in s) o[p] = s[p]; for (p in e) o[p] = e[p]; return o; }
     return s;
   }
+  function effRead(i, j) {
+    var x = DAYS[i].reads[j];
+    if (lang === "en" && EN.days[i].rs && EN.days[i].rs[j]) { var o = {}, p, e = EN.days[i].rs[j]; for (p in x) o[p] = x[p]; for (p in e) o[p] = e[p]; return o; }
+    return x;
+  }
   function dTitle(i) { return lang === "en" ? EN.days[i].title : DAYS[i].title; }
   function dGoal(i) { return lang === "en" ? EN.days[i].goal : DAYS[i].goal; }
   function dHint(i) { return lang === "en" ? EN.days[i].hint : DAYS[i].hint; }
@@ -2492,7 +2996,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
     return { q: e.q, o: e.o, a: q.a, e: e.e };
   }
   function cardOf(c) {
-    if (lang === "en") return { front: c.en, back: T("", "Español: ") + c.es, def: EN.cards[c.id] };
+    if (lang === "en") return { front: c.en, back: T("", "Español: ") + ((EN.cardEs && EN.cardEs[c.id]) || c.es), def: EN.cards[c.id] };
     return { front: c.es, back: c.en, def: c.def };
   }
 
@@ -2511,7 +3015,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
   }
 
   function readTask(i, j) {
-    var d = DAYS[i], x = d.reads[j], s = srcOf(x.r), k = readKey(i, j), id = "c-" + d.id + "-r" + j;
+    var d = DAYS[i], x = effRead(i, j), s = srcOf(x.r), k = readKey(i, j), id = "c-" + d.id + "-r" + j;
     return '<div class="task"><input type="checkbox" id="' + id + '" data-key="' + k + '"' + (state.done[k] ? " checked" : "") + '>' +
       '<div class="body"><label for="' + id + '" class="name"><a href="' + s.u + '" target="_blank" rel="noopener noreferrer">' + s.t + '</a></label>' +
       '<div class="meta"><span>' + s.o + '</span><span class="pill">' + s.l + '</span><span class="pill">' + s.k + '</span><span class="pill">≈ ' + fmt(x.w) + T(" palabras", " words") + '</span></div>' +
@@ -2519,7 +3023,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
   }
 
   function optTask(i, j) {
-    var x = DAYS[i].reads[j], s = srcOf(x.r);
+    var x = effRead(i, j), s = srcOf(x.r);
     return '<div class="task nocheck"><div class="body"><div class="name"><a href="' + s.u + '" target="_blank" rel="noopener noreferrer">' + s.t + '</a></div>' +
       '<div class="meta"><span>' + s.o + '</span><span class="pill">' + s.l + '</span><span class="pill">' + s.k + '</span></div>' +
       '<p class="focus">' + focusOf(i, j) + '</p></div></div>';
@@ -2739,7 +3243,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
 
   function fuentesHTML() {
     var used = {};
-    DAYS.forEach(function (d, i) { d.reads.forEach(function (x) { (used[x.r] = used[x.r] || []).push(i); }); });
+    DAYS.forEach(function (d, i) { d.reads.forEach(function (x0, j) { var x = effRead(i, j); (used[x.r] = used[x.r] || []).push(i); }); });
     var stat = {
       read: T("Abierta y revisada", "Opened and reviewed"),
       part: T("Revisada en parte", "Partly reviewed"),
@@ -2748,6 +3252,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
     };
     var byWk = {};
     Object.keys(R).forEach(function (k) {
+      if (lang === "en" ? R[k].esonly : R[k].enonly) return;
       var w = used[k] ? DAYS[Math.min.apply(null, used[k])].wk : 1;
       (byWk[w] = byWk[w] || []).push(k);
     });
@@ -2771,7 +3276,7 @@ select { width: 100%; font: inherit; font-size: 16px; color: var(--ink); backgro
         '<p><b>Partly reviewed:</b> I could read only part of the document (some long PDFs were cut off, or a page came back as a summary). The questions use only the parts I saw. The reading task still points you to the whole document, so you may find extra detail there.</p>' +
         '<p><b>Not reviewed:</b> it exists, but I did not open it. It is not in the exam.</p>' +
         '<p><b>English edition, not re-checked:</b> the English editions of the WHO and FAO/PAHO documents I used in Spanish. I opened the WHO page and confirmed the English edition exists, and the five-keys poster in English matches the 70 °C (158 °F), 5 °C (41 °F) and 60 °C (140 °F) figures. I could not open the full English PDFs to re-check every number, and the page numbers in the reading notes come from the Spanish editions. If an exam answer does not match the English text, tell me and I will fix it.</p>' +
-        '<p><b>Spanish sources in English mode:</b> some Week 2 to 4 readings (ITCA, INACAP, MINED) exist only in Spanish. They stay in the plan and are marked with a Spanish language tag. Use your browser translator to read them. The questions that depend only on them are few and say the source in the question.</p>' +
+        '<p><b>Readings in English mode:</b> in Weeks 2 to 4 some readings change when you switch language. The Spanish ones (ITCA, INACAP, MINED) are replaced by English ones on the same topic: chapters of Gisslen\'s Professional Cooking, which Escoffier Online hosts openly (it is a copyrighted textbook; the link is theirs), the FDA, Colorado State and Delaware extension services, Rouxbe, Wikipedia and Escoffier Online. The questions of those days are written from the English sources, so they can differ from the Spanish ones. Your progress is the same in both languages.</p>' +
         '<p><b>Temperatures:</b> every temperature in the app is shown in °C and °F. Several sources give only °F; I converted them and rounded. If you cook at home, a degree or two of difference does not change the result.</p>' +
         '<p><b>Locked:</b> a reading opens when you finish the exam of the day before.</p>' +
         '<p>Word counts and pages for each reading are estimates.</p>' +
